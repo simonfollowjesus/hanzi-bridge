@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M6 44 Q32 14 58 44%22 fill=%22none%22 stroke=%22%2312866b%22 stroke-width=%226%22/%3E%3C/svg%3E"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Hanzi Bridge</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -421,7 +423,7 @@ ruby{ruby-position:over}rt{font:700 12px var(--f-body);color:var(--jade);letter-
 <script src="vendor/pinyin-pro.js"></script>
 <script src="data/hsk1.js"></script>
 <script src="data/placement.js"></script>
-<script src="data/sprites.js"></script>
+<script>if (!/(^|\.)github\.io$/.test(location.hostname) && !/[?&]packs=0/.test(location.search)) document.write('<script src="data/sprites.js"><\/script>');</script>
 <script src="feedback.js"></script>
 <script src="world.js"></script>
 <script src="pics.js"></script>
@@ -506,8 +508,14 @@ const player = new Audio(); let playTok = 0;
 // lesson clips live in packs (data/sprites.js: clip -> [pack, start, duration]); one element plays them by seeking
 const packPlayer = new Audio(); let packTimer = 0;
 packPlayer.preload = "auto";
+// On the public site every clip is its own small file, fetched only when it is played (so only the chosen pet's and voice's
+// clips are ever downloaded). The claude.ai test page can hold only ~500 files, so there the clips come from packed sprites.
+const USE_PACKS = /[?&]packs=1/.test(location.search) || (!/(^|\.)github\.io$/.test(location.hostname) && !/[?&]packs=0/.test(location.search));
+// lesson clips live in their own GitHub repo/site (more free space); the few fixed pet and feedback clips stay with the app
+const AUDIO_BASE = /(^|\.)github\.io$/.test(location.hostname) ? "https://simonfollowjesus.github.io/hanzi-bridge-audio/" : "";
 function play(src, rate = 1) {
-  const tok = ++playTok, sp = window.SPRITES && SPRITES[src];
+  const tok = ++playTok, sp = USE_PACKS && window.SPRITES && SPRITES[src];
+  if (!sp && AUDIO_BASE && /^audio\/(zh|en)[ka]_/.test(src || "")) src = AUDIO_BASE + src;
   player.onended = player.onerror = null; player.pause(); packPlayer.pause(); clearTimeout(packTimer);
   if (!src) return Promise.resolve();
   if (!sp) return new Promise(res => {
@@ -1384,3 +1392,5 @@ $("#tSet").onclick = openSettings;
 addEventListener("hashchange", () => { if (!$("#act").hidden) closeAct(); if (HBAuth.user) render(); });
 if (HBAuth.user) render(); else { document.querySelector(".wrap").hidden = true; HBAuth.start(); }
 </script>
+
+</body></html>
